@@ -1,0 +1,3 @@
+<span class="badge badge-{{ book.status }}">
+  {% if book.status == 'available' %}● {% elif book.status == 'reserved' %}◐ {% else %}○ {% endif %}{{ book.get_status_display }}
+</span>
