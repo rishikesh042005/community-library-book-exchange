@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Share textbooks. Swap exam guides. Save money.</h1>
+  <p>A peer-to-peer exchange for residents of our postgraduate housing complex.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{% url 'books:list' %}">Browse catalog</a>
+    {% if user.is_authenticated %}
+      <a class="btn btn-outline" href="{% url 'books:create' %}">List a book</a>
+    {% else %}
+      <a class="btn btn-outline" href="{% url 'accounts:signup' %}">Join now</a>
+    {% endif %}
+  </div>
+  <div class="stats">
+    <div><strong>{{ total_books }}</strong><span>Books listed</span></div>
+    <div><strong>{{ available_books }}</strong><span>Available now</span></div>
+  </div>
+</section>
+
+<h2>Latest listings</h2>
+{% if latest_books %}
+  <div class="grid">
+    {% for book in latest_books %}{% include 'books/_book_card.html' %}{% endfor %}
+  </div>
+{% else %}
+  <p class="muted">No books yet. Be the first to list one!</p>
+{% endif %}
+{% endblock %}

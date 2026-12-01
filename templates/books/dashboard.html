@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My dashboard</h1>
+  <a class="btn btn-primary" href="{% url 'books:create' %}">+ List a book</a>
+</div>
+
+<h2>My listings ({{ my_books|length }})</h2>
+{% if my_books %}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Title</th><th>Status</th><th>Type</th><th>Requests</th><th></th></tr></thead>
+    <tbody>
+    {% for book in my_books %}
+      <tr>
+        <td><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></td>
+        <td>{% include 'includes/_status_badge.html' %}</td>
+        <td>{{ book.get_listing_type_display }}</td>
+        <td>{{ book.requests.count }}</td>
+        <td class="nowrap">
+          <a class="btn btn-ghost btn-sm" href="{% url 'books:update' book.pk %}">Edit</a>
+          <a class="btn btn-danger btn-sm" href="{% url 'books:delete' book.pk %}">Delete</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="muted">You haven't listed any books yet.</p>
+{% endif %}
+
+<h2>Requests on my books</h2>
+{% for req in incoming %}
+  <div class="card request-row">
+    <strong>{{ req.requester.first_name|default:req.requester.username }}</strong> wants
+    <a href="{{ req.book.get_absolute_url }}">{{ req.book.title }}</a>
+    <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+    <p>{{ req.message }}</p>
+    {% if req.status == 'pending' %}
+      <div class="actions">
+        <form method="post" action="{% url 'books:request_respond' req.pk 'approve' %}">{% csrf_token %}<button class="btn btn-primary btn-sm">Approve</button></form>
+        <form method="post" action="{% url 'books:request_respond' req.pk 'decline' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">Decline</button></form>
+      </div>
+    {% endif %}
+  </div>
+{% empty %}
+  <p class="muted">No incoming requests.</p>
+{% endfor %}
+
+<h2>My requests</h2>
+{% for req in outgoing %}
+  <div class="card request-row">
+    <a href="{{ req.book.get_absolute_url }}">{{ req.book.title }}</a>
+    <span class="muted">from {{ req.book.owner.first_name|default:req.book.owner.username }}</span>
+    <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+  </div>
+{% empty %}
+  <p class="muted">You haven't requested any books.</p>
+{% endfor %}
+{% endblock %}

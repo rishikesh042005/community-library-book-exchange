@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'create' %}List a book{% else %}Edit listing{% endif %}{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1>{% if mode == 'create' %}List a new book{% else %}Edit "{{ book.title }}"{% endif %}</h1>
+  <form method="post" novalidate data-validate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    {% include 'includes/_field.html' with field=form.title %}
+    {% include 'includes/_field.html' with field=form.author %}
+    {% include 'includes/_field.html' with field=form.isbn %}
+    <div class="row">
+      {% include 'includes/_field.html' with field=form.edition %}
+      {% include 'includes/_field.html' with field=form.copies %}
+    </div>
+    <div class="row">
+      {% include 'includes/_field.html' with field=form.category %}
+      {% include 'includes/_field.html' with field=form.condition %}
+    </div>
+    <div class="row">
+      {% include 'includes/_field.html' with field=form.listing_type %}
+      {% include 'includes/_field.html' with field=form.status %}
+    </div>
+    {% include 'includes/_field.html' with field=form.description %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">{% if mode == 'create' %}Publish listing{% else %}Save changes{% endif %}</button>
+      <a class="btn btn-ghost" href="{% if mode == 'update' %}{{ book.get_absolute_url }}{% else %}{% url 'books:list' %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

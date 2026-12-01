@@ -1,0 +1,13 @@
+<article class="card book-card">
+  <div class="card-top">
+    {% include 'includes/_status_badge.html' %}
+    <span class="tag">{{ book.get_listing_type_display }}</span>
+  </div>
+  <h3><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h3>
+  <p class="muted">by {{ book.author }}</p>
+  <p class="meta">{{ book.get_category_display }} · Ed. {{ book.edition }} · {{ book.copies }} cop{{ book.copies|pluralize:"y,ies" }}</p>
+  <div class="owner">
+    {% include 'includes/_avatar.html' with user_obj=book.owner size='xs' %}
+    <span>{{ book.owner.first_name|default:book.owner.username }}</span>
+  </div>
+</article>

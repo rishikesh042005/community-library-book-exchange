@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'books:list' %}">&larr; Back to catalog</a>
+<div class="detail">
+  <section class="card">
+    <div class="card-top">
+      {% include 'includes/_status_badge.html' %}
+      <span class="tag">{{ book.get_listing_type_display }}</span>
+    </div>
+    <h1>{{ book.title }}</h1>
+    <p class="muted">by {{ book.author }}</p>
+    <dl class="facts">
+      <dt>ISBN</dt><dd>{{ book.isbn }}</dd>
+      <dt>Edition</dt><dd>{{ book.edition }}</dd>
+      <dt>Copies</dt><dd>{{ book.copies }}</dd>
+      <dt>Category</dt><dd>{{ book.get_category_display }}</dd>
+      <dt>Condition</dt><dd>{{ book.get_condition_display }}</dd>
+      <dt>Listed</dt><dd>{{ book.created_at|date:"d M Y" }}</dd>
+    </dl>
+    {% if book.description %}<p>{{ book.description|linebreaksbr }}</p>{% endif %}
+
+    <div class="owner owner-lg">
+      {% include 'includes/_avatar.html' with user_obj=book.owner size='md' %}
+      <div>
+        <strong>{{ book.owner.first_name|default:book.owner.username }}</strong>
+        <div class="muted">{{ book.owner.profile.department }}{% if book.owner.profile.room_number %} · {{ book.owner.profile.room_number }}{% endif %}</div>
+      </div>
+    </div>
+
+    {% if is_owner %}
+      <div class="actions">
+        <a class="btn btn-primary" href="{% url 'books:update' book.pk %}">Edit listing</a>
+        <a class="btn btn-danger" href="{% url 'books:delete' book.pk %}">Delete</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="card">
+    {% if is_owner %}
+      <h2>Requests for this book</h2>
+      {% for req in incoming %}
+        <div class="request-row">
+          <strong>{{ req.requester.first_name|default:req.requester.username }}</strong>
+          <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+          <p>{{ req.message }}</p>
+          {% if req.return_by %}<small class="muted">Needed until {{ req.return_by|date:"d M Y" }}</small>{% endif %}
+          {% if req.status == 'pending' %}
+            <div class="actions">
+              <form method="post" action="{% url 'books:request_respond' req.pk 'approve' %}">{% csrf_token %}<button class="btn btn-primary btn-sm">Approve</button></form>
+              <form method="post" action="{% url 'books:request_respond' req.pk 'decline' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">Decline</button></form>
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="muted">No requests yet.</p>
+      {% endfor %}
+    {% elif user.is_authenticated %}
+      <h2>Request this book</h2>
+      {% if existing_request %}
+        <p>Your request is <span class="badge badge-{{ existing_request.status }}">{{ existing_request.get_status_display }}</span></p>
+      {% endif %}
+      {% if book.is_available %}
+        <form method="post" action="{% url 'books:request_create' book.pk %}" novalidate data-validate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+          {% include 'includes/_field.html' with field=form.message %}
+          {% include 'includes/_field.html' with field=form.return_by %}
+          <button class="btn btn-primary" type="submit">Send request</button>
+        </form>
+      {% else %}
+        <p class="muted">This book is currently <strong>{{ book.get_status_display|lower }}</strong> and cannot be requested.</p>
+      {% endif %}
+    {% else %}
+      <h2>Want this book?</h2>
+      <p><a href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a> or <a href="{% url 'accounts:signup' %}">sign up</a> to send a request.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
