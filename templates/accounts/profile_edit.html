@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1>Edit profile</h1>
+  <div class="avatar-edit">
+    {% include 'includes/_avatar.html' with user_obj=user size='xl' %}
+    <span class="muted">Current photo</span>
+  </div>
+  <form method="post" enctype="multipart/form-data" novalidate data-validate>
+    {% csrf_token %}
+    {% include 'includes/_field.html' with field=user_form.first_name %}
+    {% include 'includes/_field.html' with field=user_form.email %}
+    {% include 'includes/_field.html' with field=profile_form.avatar %}
+    {% if profile.avatar %}{% include 'includes/_field.html' with field=profile_form.remove_avatar %}{% endif %}
+    {% include 'includes/_field.html' with field=profile_form.department %}
+    {% include 'includes/_field.html' with field=profile_form.room_number %}
+    {% include 'includes/_field.html' with field=profile_form.bio %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-ghost" href="{% url 'accounts:profile' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
