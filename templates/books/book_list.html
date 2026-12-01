@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Catalog{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Book catalog</h1>
+  {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'books:create' %}">+ List a book</a>{% endif %}
+</div>
+
+<form method="get" class="filters card">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search title, author or ISBN">
+  <select name="status">
+    <option value="">Any status</option>
+    {% for value, label in status_choices %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="category">
+    <option value="">Any category</option>
+    {% for value, label in category_choices %}<option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="type">
+    <option value="">Lend or swap</option>
+    {% for value, label in type_choices %}<option value="{{ value }}" {% if value == listing_type %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-primary" type="submit">Filter</button>
+  <a class="btn btn-ghost" href="{% url 'books:list' %}">Reset</a>
+</form>
+
+<p class="muted">{{ total }} book{{ total|pluralize }} found</p>
+
+<div class="grid">
+    {% for book in page_obj %}{% include 'books/_book_card.html' %}{% empty %}
+      <p class="muted">No books match your filters.</p>
+    {% endfor %}
+</div>
+{% include 'includes/_pagination.html' %}
+{% endblock %}
