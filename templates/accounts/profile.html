@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="card profile-card">
+  {% include 'includes/_avatar.html' with user_obj=user size='xl' %}
+  <div>
+    <h1>{{ user.first_name|default:user.username }}</h1>
+    <p class="muted">@{{ user.username }} · {{ user.email }}</p>
+    {% if profile.department %}<p>{{ profile.department }}{% if profile.room_number %} · {{ profile.room_number }}{% endif %}</p>{% endif %}
+    {% if profile.bio %}<p>{{ profile.bio }}</p>{% endif %}
+    <p><strong>{{ book_count }}</strong> book{{ book_count|pluralize }} listed</p>
+    <a class="btn btn-primary" href="{% url 'accounts:profile_edit' %}">Edit profile &amp; photo</a>
+  </div>
+</div>
+{% if recent_books %}
+  <h2>My recent listings</h2>
+  <div class="grid">
+    {% for book in recent_books %}{% include 'books/_book_card.html' %}{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
